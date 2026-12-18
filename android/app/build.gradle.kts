@@ -36,10 +36,13 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // ID aplikace zůstalo ze šablony projektu. Je pod ním aplikace
+        // zaregistrovaná ve Firebase (google-services.json) i otisk klíče
+        // pro Google přihlášení – změna by znamenala registrovat aplikaci
+        // ve Firebase znovu. Pro vydání na Google Play by chtělo vlastní ID
+        // (např. cz.trenapp.app), stejně jako vlastní release klíč (dole).
         applicationId = "com.example.tren_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Verze Androidu a verze aplikace se berou z Flutteru a pubspec.yaml.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

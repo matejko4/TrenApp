@@ -7,7 +7,7 @@ import 'offline_banner.dart';
 /// Položky spodní lišty – pořadí odpovídá pořadí tlačítek v liště.
 enum AppTab { home, notifications, account }
 
-/// Spodní navigační lišta pro obrazovky po přihlášení (uživatel s týmem).
+/// Spodní navigační lišta pro obrazovky po přihlášení (Domů, Oznámení, Účet).
 ///
 /// Domů zavře všechny otevřené obrazovky až po úvodní. Oznámení a Účet se
 /// otevírají vždy přímo nad úvodní obrazovkou, takže se při přepínání

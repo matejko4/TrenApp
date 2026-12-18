@@ -6,7 +6,7 @@ Mobilní aplikace pro komunikaci a sledování tréninků ve sportovním oddíle
 
 TrenApp propojuje trenéry a hráče sportovního oddílu v jedné aplikaci. Trenér si v aplikaci založí tým, pozve do něj hráče pomocí krátkého kódu a následně zadává tréninky na konkrétní den a čas – buď společné pro celý tým, nebo individuální pro jednotlivé hráče.
 
-Hráčům se zadané tréninky zobrazí v kalendáři. U společného tréninku hráč odpoví, jestli přijde (**BUDU / NEBUDU**), u individuálního tréninku se sleduje, jestli ho splnil. Hráči si navíc mohou zaznamenávat tréninky pomocí GPS a komunikovat v chatu týmu.
+Hráčům se zadané tréninky zobrazí v kalendáři. U společného tréninku hráč odpoví, jestli přijde (**BUDU / NEBUDU**), u individuálního tréninku se sleduje, jestli ho splnil. Hráči si navíc mohou zaznamenávat běžecké tréninky pomocí GPS a aplikace jim notifikací připomíná nadcházející akce.
 
 Cílem projektu je nahradit roztříštěnou komunikaci přes různé chaty a tabulky jedním přehledným nástrojem, který může využít libovolný menší sportovní klub nebo oddíl.
 
@@ -16,7 +16,7 @@ Aplikace je postavena na frameworku Flutter a jako backend využívá služby Fi
 
 ### Uživatel (bez týmu)
 
-Uživatel bude moci:
+Uživatel může:
 
 - vytvořit účet pomocí jména, e-mailu a hesla,
 - přihlásit se e-mailem nebo účtem Google (jméno se převezme z Google účtu),
@@ -29,7 +29,7 @@ Uživatel bude moci:
 
 ### Hráč
 
-Hráč bude moci:
+Hráč může:
 
 - zobrazit seznam svých týmů,
 - zobrazit soupisku týmu,
@@ -39,12 +39,11 @@ Hráč bude moci:
 - dostávat připomínky – hodinu před tréninkem nebo zápasem a den předem, když ještě neodpověděl BUDU / NEBUDU,
 - na obrazovce Oznámení vidět akce ze všech týmů, na které ještě neodpověděl, a program na dnes a zítra,
 - zaznamenat běžecký trénink pomocí GPS,
-- zobrazit historii svých tréninků,
-- komunikovat v chatu týmu.
+- prohlížet minulé tréninky v kalendáři (svoje odpovědi, splněné tréninky a zaznamenané běhy).
 
 ### Trenér
 
-Trenér bude mít rozšířená oprávnění v rámci svého týmu:
+Trenér má rozšířená oprávnění v rámci svého týmu:
 
 - zobrazit a sdílet pozvánkový kód týmu,
 - odebírat hráče z týmu,
@@ -54,8 +53,8 @@ Trenér bude mít rozšířená oprávnění v rámci svého týmu:
 - upravovat a rušit zadané tréninky a zápasy,
 - vidět, kdo na společný trénink nebo zápas přijde a kdo ne,
 - sledovat plnění individuálních tréninků,
-- dostávat připomínku hodinu před společným tréninkem nebo zápasem,
-- komunikovat s hráči v chatu týmu.
+- vidět zaznamenané běhy hráčů (mapa trasy, čas, vzdálenost, tempo),
+- dostávat připomínku hodinu před společným tréninkem nebo zápasem.
 
 ### Správce týmu
 
@@ -220,6 +219,7 @@ Projekt je vytvořen pomocí těchto technologií:
 
 ### Další technologie
 
+- connectivity_plus – zjištění, jestli je telefon připojený (pruh „Jste offline“)
 - Firebase CLI
 - FlutterFire CLI
 
@@ -266,7 +266,8 @@ TrenApp/
 │   │   ├── training_service.dart    – tréninky a odpovědi hráčů
 │   │   ├── run_service.dart         – běh: oprávnění k poloze, GPS, uložení
 │   │   ├── run_tracker.dart         – výpočet času, vzdálenosti a trasy běhu
-│   │   └── reminder_service.dart    – připomínky tréninků (notifikace v telefonu)
+│   │   ├── reminder_service.dart    – připomínky tréninků (notifikace v telefonu)
+│   │   └── network_status.dart      – sledování připojení (offline / online)
 │   │
 │   ├── theme/
 │   │   └── app_theme.dart           – barvy, světlé a tmavé téma, volba režimu
@@ -274,14 +275,18 @@ TrenApp/
 │   ├── utils/
 │   │   ├── date_format.dart         – české formátování data a času, odpočet do akce
 │   │   ├── plural.dart              – české tvary slov podle počtu (1 hráč, 2 hráči, 5 hráčů)
-│   │   └── run_format.dart          – formátování času, vzdálenosti a tempa běhu
+│   │   ├── run_format.dart          – formátování času, vzdálenosti a tempa běhu
+│   │   ├── error_text.dart          – české chybové hlášky pro uživatele
+│   │   └── firestore_write.dart     – čekání na potvrzení zápisu (i bez internetu)
 │   │
 │   └── widgets/
 │       ├── account_actions.dart     – tlačítko odhlášení v horní liště
 │       ├── app_bottom_bar.dart      – spodní navigační lišta (Domů, Oznámení, Účet)
+│       ├── offline_banner.dart      – pruh „Jste offline“ nad spodní lištou
 │       ├── training_widgets.dart    – karta tréninku, BUDU / NEBUDU, stavy
 │       ├── week_strip.dart          – týdenní pás s tečkami za akce
 │       ├── run_widgets.dart         – mapa trasy a údaje o běhu
+│       ├── common.dart              – nadpis sekce, ikona role, potvrzovací dialog
 │       └── empty_state.dart         – prázdný stav obrazovky (ikona, nadpis, text)
 │
 ├── test/                        – testy aplikace (flutter test)
@@ -289,14 +294,9 @@ TrenApp/
 ├── firestore_tests/             – testy bezpečnostních pravidel (Firebase Emulator)
 │
 ├── android/
-├── ios/
-├── web/
-├── windows/
-├── linux/
-└── macos/
+├── ios/                         (bez nastavení Firebase – aplikace je pro Android)
+└── web/
 ```
-
-Struktura se může během vývoje změnit podle konkrétní implementace.
 
 ## 8. Databázový model
 
@@ -348,9 +348,9 @@ Obsahuje:
 - jméno (kopie z users/{uid}, při změně jména se aktualizuje ve všech týmech)
 - roli (trenér / hráč)
 - u hráče kód, kterým se připojil (`joinCode`) – pravidla ho při připojení porovnají s kódem týmu
+- datum připojení
 
 E-mail se do soupisky neukládá – soupisku čtou všichni členové týmu a pravidla nejdou omezit na jednotlivá pole dokumentu.
-- datum připojení
 
 ### team_codes/{code}
 
@@ -397,10 +397,6 @@ Firestore nepodporuje pole polí, proto jsou úseky trasy jeden plochý seznam b
 
 Běh vidí jen hráč sám a trenéři týmu. Uložit ho smí jen hráč, kterému je trénink zadaný. Trenér v seznamu hráčů běhy předem nenačítá (každý nese celou trasu), načte se až ten, na který klepne.
 
-### Plánované kolekce
-
-- **chats / messages** – zprávy v chatu týmu.
-
 ## 9. Uživatelské role
 
 Aplikace využívá systém oprávnění vázaný na konkrétní tým.
@@ -433,37 +429,35 @@ Po přihlášení je uživatel přesměrován podle svého stavu:
 - přihlášený uživatel bez jména → zadání jména,
 - přihlášený uživatel → přehled týmů (uživatel bez týmu tam vidí výzvu a tlačítkem **Přidat tým** založí tým nebo se připojí kódem).
 
-Hlavní obrazovka může dále zobrazovat například:
+Hlavní obrazovka (**Domů**) zobrazuje:
 
-- seznam týmů uživatele a jeho roli v nich,
-- kalendář tréninků,
-- nejbližší akce (trénink nebo zápas),
-- společné tréninky, na které hráč ještě neodpověděl BUDU / NEBUDU,
-- nepřečtené zprávy.
+- pozdrav se jménem uživatele a počtem jeho týmů,
+- seznam týmů uživatele a jeho roli v nich (trenér vidí i pozvánkový kód, který jde jedním klepnutím zkopírovat),
+- tlačítko **Přidat tým** (založení týmu nebo připojení kódem).
 
-Trenér navíc uvidí počty odpovědí na nejbližší společný trénink a plnění individuálních tréninků svých hráčů.
+Klepnutím na tým se otevře jeho detail se záložkami Přehled / Kalendář / Tým (kapitola 5) – tam je nejbližší akce, u trenéra počty odpovědí a plnění individuálních tréninků. Akce ze všech týmů, na které hráč ještě neodpověděl, ukazuje obrazovka **Oznámení**.
+
+Spodní lišta přepíná mezi obrazovkami **Domů**, **Oznámení** a **Účet** (nastavení účtu). Bez připojení k internetu se nad ní ukáže pruh „Jste offline“ – aplikace pak ukazuje data uložená v telefonu a změny odešle po připojení.
 
 ## 11. Statistiky
 
-Aplikace bude obsahovat statistickou část.
+Aplikace zobrazuje základní statistiky na záložce **Přehled** v detailu týmu – tři čísla za aktuální týden:
 
-Možné statistiky:
+- **počet akcí** v týdnu,
+- **trenér:** potvrzená účast v % (kolik odpovědí BUDU ze všech možných u společných akcí), **hráč:** na kolik společných akcí už odpověděl,
+- **splněné individuální tréninky** (trenér za všechny hráče, hráč svoje).
 
-- docházka hráčů na společné tréninky,
-- procento splněných individuálních tréninků,
-- počet tréninků za týden / měsíc,
-- celková uběhnutá vzdálenost a průměrné tempo (z GPS záznamů),
-- porovnání aktivity hráčů v týmu (pro trenéra).
-
-Statistiky mohou být zobrazeny pomocí grafů.
+U každého zaznamenaného běhu aplikace ukazuje aktivní čas, vzdálenost a průměrné tempo. Podrobnější statistiky (docházka jednotlivých hráčů, měsíční přehledy, celková uběhnutá vzdálenost, grafy) zatím nejsou – jsou v kapitole 18 Možná rozšíření.
 
 ## 12. Komunikace
 
-Součástí aplikace bude chat mezi trenérem a hráči.
+Komunikace mezi trenérem a hráči probíhá přímo přes tréninky:
 
-- soukromá konverzace trenér ↔ hráč,
-- zprávy se zobrazují v reálném čase (Firestore streamy),
-- přehled konverzací s označením nepřečtených zpráv.
+- trenér zadá akci s časem, místem a popisem a hráči ji hned uvidí v kalendáři (změny se zobrazují v reálném čase přes Firestore streamy),
+- hráč odpoví BUDU / NEBUDU nebo označí trénink jako splněný a trenér hned vidí, kdo přijde, kdo ne a kdo ještě neodpověděl,
+- aplikace hráčům připomíná akce notifikací (hodinu předem, den předem bez odpovědi) a obrazovka Oznámení ukazuje, na co ještě neodpověděli.
+
+Chat (psaní zpráv mezi trenérem a hráči) v aplikaci zatím není – je v kapitole 18 Možná rozšíření.
 
 ## 13. Firebase
 
@@ -510,7 +504,7 @@ Pro spuštění projektu je potřeba:
 
 - Flutter SDK (Dart 3.12 nebo novější)
 - Git
-- Android Studio nebo Xcode (podle cílové platformy)
+- Android Studio (Android SDK a emulátor) – aplikace je určená pro Android
 - Firebase projekt
 - Firebase CLI a FlutterFire CLI
 
@@ -576,9 +570,9 @@ Aplikace se spustí na připojeném zařízení nebo emulátoru.
 
 ## 16. Testování
 
-Projekt bude během vývoje testován.
+Projekt se testuje ručně na telefonu nebo emulátoru a automatickými testy.
 
-Testovat se budou například:
+Ručně se testují tyto scénáře:
 
 - registrace uživatele (včetně jména),
 - změna jména a jeho zobrazení na soupisce týmu,
@@ -596,8 +590,8 @@ Testovat se budou například:
 - připomínky hodinu před akcí a den předem bez odpovědi (i jejich zrušení po odpovědi a po odhlášení),
 - obrazovka Oznámení (akce bez odpovědi ze všech týmů, program na dnes a zítra),
 - změna stavu individuálního tréninku (naplánovaný / splněný / nesplněný),
-- záznam GPS tréninku,
-- chat.
+- záznam GPS tréninku a zobrazení trasy u trenéra,
+- práce bez internetu (pruh „Jste offline“, odeslání změn po připojení).
 
 ### Automatické testy
 
@@ -652,18 +646,18 @@ Projekt má zároveň demonstrovat znalosti získané během studia oboru Inform
 
 ## 18. Možná rozšíření
 
-Pokud bude dostatek času, je možné projekt rozšířit o:
+Funkce, které v aktuální verzi nejsou a o které by šlo aplikaci rozšířit:
 
-- push notifikace (nový trénink, nová zpráva) – připomínky hodinu předem a chybějící odpovědi už aplikace plánuje přímo v telefonu,
+- chat týmu – zprávy mezi trenérem a hráči v reálném čase,
+- podrobnější statistiky – docházka jednotlivých hráčů, měsíční přehledy,statistiky v profilu hráče, porovnání hráčů, grafy,
+- push notifikace (např. o novém tréninku hned po zadání) – připomínky hodinu předem a chybějící odpovědi už aplikace plánuje přímo v telefonu,
 - opakované tréninky (např. každé úterý a čtvrtek),
-- zápasy a další týmové akce v kalendáři,
 - důvod omluvy u odpovědi NEBUDU,
 - profilové fotky,
 - export tréninků do GPX / CSV,
 - propojení s chytrými hodinkami,
+- verze pro iOS,
 - více jazyků.
-
-Rozšíření budou implementována pouze v případě, že budou dokončeny všechny základní funkce.
 
 ## 19. Harmonogram
 
@@ -688,9 +682,9 @@ Rozšíření budou implementována pouze v případě, že budou dokončeny vš
 
 - GPS záznam běžeckého tréninku
 - zobrazení trasy na mapě
-- chat týmu
+- chat týmu – nestihl se, přesunut do možných rozšíření (kapitola 18)
 - hlavní obrazovka
-- statistiky
+- statistiky – hotová jen základní čísla za týden na Přehledu týmu (kapitola 11)
 - testování
 
 ### Prosinec
@@ -704,9 +698,9 @@ Rozšíření budou implementována pouze v případě, že budou dokončeny vš
 
 ## 20. Výsledek
 
-Výsledkem projektu bude kompletní mobilní aplikace, která sportovnímu oddílu umožní spravovat týmy, plánovat společné i individuální tréninky v kalendáři, sledovat docházku a plnění tréninků a komunikovat mezi trenéry a hráči.
+Výsledkem projektu je mobilní aplikace pro Android, která sportovnímu oddílu umožňuje spravovat týmy a role jejich členů, plánovat společné i individuální tréninky a zápasy v kalendáři, sledovat docházku a plnění tréninků, zaznamenávat běhy přes GPS a připomínat hráčům nadcházející akce. Funguje i bez internetu – změny se odešlou po připojení.
 
-Projekt bude navržen tak, aby byl použitelný například pro školní sportovní kroužek nebo menší sportovní klub.
+Aplikace je použitelná například pro školní sportovní kroužek nebo menší sportovní klub.
 
 ## 21. Zdroje a dokumentace
 
@@ -748,7 +742,12 @@ Při vývoji aplikace jsem vycházel z oficiálních dokumentací a návodů.
 - [firebase_auth](https://pub.dev/packages/firebase_auth)
 - [cloud_firestore](https://pub.dev/packages/cloud_firestore)
 - [google_sign_in](https://pub.dev/packages/google_sign_in)
+- [geolocator](https://pub.dev/packages/geolocator) – poloha a služba na popředí pro záznam běhu
+- [flutter_map](https://pub.dev/packages/flutter_map) a [latlong2](https://pub.dev/packages/latlong2) – mapa trasy běhu
+- [connectivity_plus](https://pub.dev/packages/connectivity_plus) – pruh „Jste offline“
+- [shared_preferences](https://pub.dev/packages/shared_preferences) – zapamatování světlého / tmavého režimu
 - [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) – nastavení Androidu pro naplánované notifikace
+- [timezone](https://pub.dev/packages/timezone) – čas naplánované notifikace
 
 ### Nástroje
 
@@ -759,4 +758,4 @@ Při vývoji aplikace jsem vycházel z oficiálních dokumentací a návodů.
 
 ### Umělá inteligence
 
-- [Claude Code](https://claude.com/claude-code) (Anthropic) – AI asistent, který jsem při vývoji používal k návrhu a úpravám části kódu (např. nastavení účtu, sdílená tlačítka v horní liště), k hledání chyb a ke kontrole bezpečnosti repozitáře. Vygenerovaný kód jsem procházel a upravoval.
+- [Claude Code](https://claude.com/claude-code) (Anthropic) – AI asistent, který jsem při vývoji používal k návrhu a úpravám části kódu (např. nastavení účtu, nový vzhled s tmavým režimem a záložkami v detailu týmu, připomínky a obrazovka Oznámení, ikona aplikace), k hledání chyb, ke kontrole bezpečnosti repozitáře a k úpravám tohoto README. Vygenerovaný kód jsem procházel a upravoval.
