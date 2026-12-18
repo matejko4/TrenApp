@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Zástupný obsah pro obrazovky, jejichž funkce se teprve připravuje.
-class ComingSoon extends StatelessWidget {
-  const ComingSoon({
+/// Prázdný stav obrazovky – velká ikona, nadpis a vysvětlení uprostřed
+/// (např. „Zatím nejsi v žádném týmu“, „Žádná oznámení“).
+class EmptyState extends StatelessWidget {
+  const EmptyState({
     super.key,
     required this.icon,
     required this.title,

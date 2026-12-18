@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikonu notifikace načítá plugin podle jména, ne přes R.drawable, takže
+     by ji zmenšování release buildu (R8) považovalo za nepoužitou
+     a smazalo. Tady se jí říká, že se má zachovat. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

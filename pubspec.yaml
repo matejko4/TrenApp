@@ -25,6 +25,11 @@ dependencies:
   latlong2: ^0.10.1
   # Zapamatování zvoleného vzhledu (světlý / tmavý režim) v telefonu.
   shared_preferences: ^2.5.6
+  # Připomínky tréninků (hodinu předem, chybějící odpověď den předem).
+  # Verze 23 už vyžaduje compileSdk 37 a novější Android Gradle plugin.
+  flutter_local_notifications: ^22.3.3
+  # Čas naplánované notifikace (TZDateTime) – stačí v něm UTC.
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

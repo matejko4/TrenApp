@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'screens/root_gate.dart';
 import 'services/network_status.dart';
+import 'services/reminder_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -11,6 +12,8 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Sledování připojení pro pruh „Jste offline“ (viz OfflineBanner).
   await NetworkStatus.start();
+  // Připomínky tréninků (hodinu předem, chybějící odpověď den předem).
+  await ReminderService.instance.start();
   // Zvolený vzhled (světlý / tmavý) z minula – ať aplikace neproblikne.
   await ThemeController.instance.load();
   runApp(const MyApp());

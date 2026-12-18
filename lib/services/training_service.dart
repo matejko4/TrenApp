@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../utils/error_text.dart';
 import '../utils/firestore_write.dart';
+import 'team_service.dart';
 
 // Enumy tréninku se v databázi ukládají jako svůj název ([Enum.name],
 // např. `team`, `yes`, `run`) a zpět se převádějí přes fromName.
@@ -134,6 +135,25 @@ class Training {
   }
 }
 
+/// Akce z jednoho z týmů uživatele i s údaji o týmu – obrazovka Oznámení
+/// a připomínky ukazují akce ze všech týmů najednou.
+class TeamTraining {
+  const TeamTraining({
+    required this.teamId,
+    required this.teamName,
+    required this.isCoach,
+    required this.training,
+  });
+
+  final String teamId;
+  final String teamName;
+
+  /// Je uživatel v tomhle týmu trenér?
+  final bool isCoach;
+
+  final Training training;
+}
+
 /// Zadávání tréninků (trenér) a odpovědi na ně (hráč).
 ///
 /// Datový model:
@@ -174,6 +194,86 @@ class TrainingService {
       isCoach,
       (query) => query.where('startAt', isGreaterThanOrEqualTo: todayStart),
     );
+  }
+
+  /// Nadcházející akce ze všech týmů uživatele seřazené podle začátku –
+  /// obrazovka Oznámení a připomínky (ReminderService).
+  ///
+  /// Sleduje seznam týmů uživatele a u každého týmu jeho nadcházející akce
+  /// ([streamUpcoming], podle role v týmu). Seznam týmů se mění zřídka
+  /// (připojení, odchod, změna role), proto se po jeho změně sledování
+  /// akcí všech týmů jednoduše přihlásí znovu. Výsledek vydá, až má akce
+  /// ze všech týmů.
+  Stream<List<TeamTraining>> streamMyUpcoming() {
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? teams;
+    final trainings = <StreamSubscription<List<Training>>>[];
+    final byTeam = <String, List<TeamTraining>>{};
+    var teamCount = 0;
+    late final StreamController<List<TeamTraining>> controller;
+
+    void cancelTrainings() {
+      for (final subscription in trainings) {
+        subscription.cancel();
+      }
+      trainings.clear();
+      byTeam.clear();
+    }
+
+    void emit() {
+      if (byTeam.length < teamCount) return;
+      controller.add(
+        [for (final list in byTeam.values) ...list]
+          ..sort((a, b) => a.training.startAt.compareTo(b.training.startAt)),
+      );
+    }
+
+    void onTeams(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+      cancelTrainings();
+      teamCount = docs.length;
+      for (final team in docs) {
+        final isCoach =
+            TeamRole.fromName(team.data()['role'] as String?) == TeamRole.coach;
+        final teamName = team.data()['teamName'] as String? ?? 'Tým';
+        trainings.add(
+          streamUpcoming(team.id, isCoach: isCoach).listen(
+            (list) {
+              byTeam[team.id] = [
+                for (final training in list)
+                  TeamTraining(
+                    teamId: team.id,
+                    teamName: teamName,
+                    isCoach: isCoach,
+                    training: training,
+                  ),
+              ];
+              emit();
+            },
+            // Tým, jehož akce nejdou načíst (např. uživatele z něj právě
+            // odebrali), se přeskočí, aby kvůli němu nezmizely ostatní.
+            onError: (Object _) {
+              byTeam[team.id] = const [];
+              emit();
+            },
+          ),
+        );
+      }
+      // Bez týmů se hned vydá prázdný seznam.
+      emit();
+    }
+
+    controller = StreamController<List<TeamTraining>>(
+      onListen: () {
+        teams = TeamService().streamMyTeams().listen(
+          (snapshot) => onTeams(snapshot.docs),
+          onError: controller.addError,
+        );
+      },
+      onCancel: () {
+        teams?.cancel();
+        cancelTrainings();
+      },
+    );
+    return controller.stream;
   }
 
   /// Tréninky týmu se začátkem v rozmezí [from] (včetně) až [to] (bez) –

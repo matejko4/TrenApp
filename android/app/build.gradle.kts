@@ -27,6 +27,10 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Plugin flutter_local_notifications (připomínky tréninků) používá
+        // novější Java API pro práci s časem, na starších Androidech je
+        // doplní tzv. desugaring (knihovna v dependencies dole).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -71,4 +75,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

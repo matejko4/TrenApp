@@ -156,6 +156,9 @@ TrainingStatusLabel teamResponseLabel(TrainingResponse? response) =>
 ///
 /// [compact] je užší verze pro časovou osu kalendáře – čas je vedle karty,
 /// takže se v kartě neopakuje, a štítek druhu akce je pod názvem.
+///
+/// [caption] je malý řádek nad názvem – na obrazovce Oznámení den a tým
+/// akce („Zítra · středa 11. 11. · SFC Opava“).
 class TrainingCard extends StatelessWidget {
   const TrainingCard({
     super.key,
@@ -165,6 +168,7 @@ class TrainingCard extends StatelessWidget {
     this.players = const {},
     this.onTap,
     this.compact = false,
+    this.caption,
   });
 
   final String teamId;
@@ -173,10 +177,12 @@ class TrainingCard extends StatelessWidget {
   final Map<String, String> players;
   final VoidCallback? onTap;
   final bool compact;
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final caption = this.caption;
     final details = [
       if (!compact) formatTimeRange(training.startAt, training.endAt),
       ?training.place,
@@ -191,6 +197,17 @@ class TrainingCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (caption != null) ...[
+                Text(
+                  caption,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   IconBadge(

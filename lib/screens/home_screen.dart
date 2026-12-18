@@ -9,8 +9,8 @@ import '../utils/error_text.dart';
 import '../utils/plural.dart';
 import '../widgets/account_actions.dart';
 import '../widgets/app_bottom_bar.dart';
-import '../widgets/coming_soon.dart';
 import '../widgets/common.dart';
+import '../widgets/empty_state.dart';
 import 'team_detail_screen.dart';
 import 'team_setup_screen.dart';
 
@@ -38,7 +38,7 @@ class HomeScreen extends StatelessWidget {
 
           final teams = snapshot.data?.docs ?? [];
           if (teams.isEmpty) {
-            return const ComingSoon(
+            return const EmptyState(
               icon: Icons.groups,
               title: 'Zatím nejsi v žádném týmu',
               message:

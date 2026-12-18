@@ -36,6 +36,8 @@ Hráč bude moci:
 - zobrazit své tréninky v kalendáři,
 - u společného tréninku odpovědět **BUDU / NEBUDU**,
 - označit individuální trénink jako splněný,
+- dostávat připomínky – hodinu před tréninkem nebo zápasem a den předem, když ještě neodpověděl BUDU / NEBUDU,
+- na obrazovce Oznámení vidět akce ze všech týmů, na které ještě neodpověděl, a program na dnes a zítra,
 - zaznamenat běžecký trénink pomocí GPS,
 - zobrazit historii svých tréninků,
 - komunikovat v chatu týmu.
@@ -52,6 +54,7 @@ Trenér bude mít rozšířená oprávnění v rámci svého týmu:
 - upravovat a rušit zadané tréninky a zápasy,
 - vidět, kdo na společný trénink nebo zápas přijde a kdo ne,
 - sledovat plnění individuálních tréninků,
+- dostávat připomínku hodinu před společným tréninkem nebo zápasem,
 - komunikovat s hráči v chatu týmu.
 
 ### Správce týmu
@@ -160,6 +163,30 @@ Individuální trénink jde splnit do konce dne, na který je zadaný. Hráč ho
 - **Zrušit splnění** smaže i záznam běhu.
 - Ruční „Splněno“ zůstává, např. pro běh bez telefonu.
 
+### Připomínky (notifikace)
+
+Aplikace připomíná nadcházející akce notifikací v telefonu (jen Android):
+
+- **Hodinu před začátkem** tréninku nebo zápasu – např. „Za hodinu: Trénink“ s časem, názvem týmu a místem. Hráči nepřijde, když odpověděl NEBUDU nebo už individuální trénink splnil. Trenér ji dostane u společných tréninků a zápasů svého týmu.
+- **Den před** společným tréninkem nebo zápasem, na který hráč ještě neodpověděl – „Zítra: Trénink … přijdeš? Odpověz BUDU / NEBUDU.“
+
+Jak to funguje:
+
+- Notifikace plánuje přímo telefon (lokální notifikace), aplikace k tomu nepotřebuje server ani push zprávy. Dokud je uživatel přihlášený a aplikace běží, sleduje jeho týmy a nadcházející akce a po každé změně (nová nebo přesunutá akce, odpověď, splnění, odchod z týmu) připomínky naplánuje znovu. Když hráč odpoví BUDU / NEBUDU, připomínka „den předem“ se tak sama zruší.
+- Naplánované připomínky zobrazí Android i se zavřenou aplikací, bez internetu i po restartu telefonu. Najednou se plánuje nejvýše 50 nejbližších připomínek.
+- Při prvním přihlášení se Android 13+ zeptá, jestli smí aplikace posílat notifikace. Oba druhy připomínek jdou v nastavení telefonu vypnout zvlášť (kanály „Začátek akce“ a „Chybějící odpověď“).
+- Po odhlášení (i po smazání účtu) se všechny připomínky zruší, aby nechodily dalšímu uživateli telefonu.
+- Omezení: o akci, kterou trenér přidá, když má hráč aplikaci zavřenou, se hráčův telefon dozví až při dalším otevření aplikace. Okamžité upozornění by vyžadovalo push notifikace (Firebase Cloud Messaging) a serverovou funkci, která by je odesílala.
+
+### Obrazovka Oznámení
+
+Záložka **Oznámení** ve spodní liště ukazuje akce ze všech týmů uživatele, na které připomínky upozorňují:
+
+- **Čeká na tvou odpověď** – všechny nadcházející společné tréninky a zápasy, na které hráč ještě neodpověděl. BUDU / NEBUDU jde zvolit přímo na kartě a akce se pak přesune do „Dnes a zítra“, nebo zmizí.
+- **Dnes a zítra** – ostatní akce na dnešek a zítřek, které ještě neskončily (individuální trénink z rána jde splnit až do konce dne). Trenér tu u svých akcí vidí souhrn odpovědí.
+
+Karty jsou stejné jako v kalendáři, navíc mají nahoře den a název týmu. Klepnutí otevře detail akce. Akce ze všech týmů načítá `TrainingService.streamMyUpcoming()` – stejný stream používá i plánování připomínek, takže obrazovka a notifikace ukazují vždy totéž.
+
 ## 6. Technologie
 
 Projekt je vytvořen pomocí těchto technologií:
@@ -180,6 +207,11 @@ Projekt je vytvořen pomocí těchto technologií:
 
 - geolocator – poloha zařízení a služba na popředí pro záznam se zhasnutým displejem
 - flutter_map + latlong2 – mapa trasy běhu s podkladem OpenStreetMap (bez API klíče)
+
+### Notifikace
+
+- flutter_local_notifications – připomínky tréninků naplánované přímo v telefonu
+- timezone – čas naplánované notifikace
 
 ### Vzhled
 
@@ -224,7 +256,7 @@ TrenApp/
 │   │   ├── training_form_screen.dart – zadání / úprava tréninku (trenér)
 │   │   ├── run_screen.dart          – záznam běhu přes GPS
 │   │   ├── run_detail_screen.dart   – mapa trasy a údaje o běhu
-│   │   ├── notifications_screen.dart – oznámení (připravuje se)
+│   │   ├── notifications_screen.dart – oznámení (akce bez odpovědi, dnes a zítra)
 │   │   ├── account_settings_screen.dart – nastavení účtu (jméno, heslo, vzhled, odhlášení)
 │   │   └── delete_account_dialog.dart – smazání účtu (upozornění pro správce týmu)
 │   │
@@ -233,7 +265,8 @@ TrenApp/
 │   │   ├── team_service.dart        – práce s týmy a členy
 │   │   ├── training_service.dart    – tréninky a odpovědi hráčů
 │   │   ├── run_service.dart         – běh: oprávnění k poloze, GPS, uložení
-│   │   └── run_tracker.dart         – výpočet času, vzdálenosti a trasy běhu
+│   │   ├── run_tracker.dart         – výpočet času, vzdálenosti a trasy běhu
+│   │   └── reminder_service.dart    – připomínky tréninků (notifikace v telefonu)
 │   │
 │   ├── theme/
 │   │   └── app_theme.dart           – barvy, světlé a tmavé téma, volba režimu
@@ -249,7 +282,7 @@ TrenApp/
 │       ├── training_widgets.dart    – karta tréninku, BUDU / NEBUDU, stavy
 │       ├── week_strip.dart          – týdenní pás s tečkami za akce
 │       ├── run_widgets.dart         – mapa trasy a údaje o běhu
-│       └── coming_soon.dart         – zástupný obsah „Připravujeme“
+│       └── empty_state.dart         – prázdný stav obrazovky (ikona, nadpis, text)
 │
 ├── test/                        – testy aplikace (flutter test)
 │
@@ -560,6 +593,8 @@ Testovat se budou například:
 - zadání společného a individuálního tréninku a zápasu,
 - zobrazení tréninků v kalendáři,
 - odpověď BUDU / NEBUDU a přehled účasti u trenéra,
+- připomínky hodinu před akcí a den předem bez odpovědi (i jejich zrušení po odpovědi a po odhlášení),
+- obrazovka Oznámení (akce bez odpovědi ze všech týmů, program na dnes a zítra),
 - změna stavu individuálního tréninku (naplánovaný / splněný / nesplněný),
 - záznam GPS tréninku,
 - chat.
@@ -594,7 +629,7 @@ npm install
 npm test
 ```
 
-**Testy aplikace** (`test/`) ověřují logiku bez připojení k Firebase: formátování data a času, stavy tréninku (naplánovaný / splněný / nesplněný, do kdy jde odpovídat) a souhrn odpovědí, který vidí trenér v kalendáři, a záznam běhu – výpočet aktivního času bez pauz, vzdálenosti po úsecích, zahazování nepřesných bodů GPS a formátování času, vzdálenosti a tempa. Dále týdenní pás v kalendáři (tečky za akce, přepínání týdnů), odpočet do akce („za 2 h 15 min“) a české tvary slov podle počtu („1 hráč / 2 hráči / 5 hráčů“).
+**Testy aplikace** (`test/`) ověřují logiku bez připojení k Firebase: formátování data a času, stavy tréninku (naplánovaný / splněný / nesplněný, do kdy jde odpovídat) a souhrn odpovědí, který vidí trenér v kalendáři, a záznam běhu – výpočet aktivního času bez pauz, vzdálenosti po úsecích, zahazování nepřesných bodů GPS a formátování času, vzdálenosti a tempa. Dále týdenní pás v kalendáři (tečky za akce, přepínání týdnů), odpočet do akce („za 2 h 15 min“), české tvary slov podle počtu („1 hráč / 2 hráči / 5 hráčů“), připomínky – komu a kdy se naplánují (po odpovědi NEBUDU nebo splnění už ne, trenér jen hodinu předem) a jaký mají text – a rozdělení akcí na obrazovce Oznámení („Čeká na tvou odpověď“ / „Dnes a zítra“).
 
 ```
 flutter test
@@ -619,7 +654,7 @@ Projekt má zároveň demonstrovat znalosti získané během studia oboru Inform
 
 Pokud bude dostatek času, je možné projekt rozšířit o:
 
-- push notifikace (nový trénink, připomenutí odpovědi BUDU / NEBUDU, nová zpráva),
+- push notifikace (nový trénink, nová zpráva) – připomínky hodinu předem a chybějící odpovědi už aplikace plánuje přímo v telefonu,
 - opakované tréninky (např. každé úterý a čtvrtek),
 - zápasy a další týmové akce v kalendáři,
 - důvod omluvy u odpovědi NEBUDU,
@@ -713,6 +748,7 @@ Při vývoji aplikace jsem vycházel z oficiálních dokumentací a návodů.
 - [firebase_auth](https://pub.dev/packages/firebase_auth)
 - [cloud_firestore](https://pub.dev/packages/cloud_firestore)
 - [google_sign_in](https://pub.dev/packages/google_sign_in)
+- [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) – nastavení Androidu pro naplánované notifikace
 
 ### Nástroje
 

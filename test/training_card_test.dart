@@ -101,6 +101,29 @@ void main() {
     },
   );
 
+  testWidgets('karta na obrazovce Oznámení ukazuje nad názvem den a tým', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TrainingCard(
+            teamId: 'tym1',
+            training: makeTraining(kind: TrainingKind.team, responses: {}),
+            isCoach: true,
+            players: players,
+            caption: 'Zítra · středa 11. 11. · SFC Opava',
+          ),
+        ),
+      ),
+    );
+
+    final caption = tester.getTopLeft(
+      find.text('Zítra · středa 11. 11. · SFC Opava'),
+    );
+    expect(caption.dy, lessThan(tester.getTopLeft(find.text('Trénink')).dy));
+  });
+
   test('popisky stavů odpovídají odpovědím', () {
     expect(teamResponseLabel(TrainingResponse.yes).label, 'Budu');
     expect(teamResponseLabel(TrainingResponse.no).label, 'Nebudu');
